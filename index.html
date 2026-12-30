@@ -133,7 +133,8 @@ button,input,select{border-radius:10px}
     if (p.ammo - (seq - p.seq) <= 0) { play('dry'); send({ type: 'reload' }); return; }
     const localZone = onTarget();
     $('ver').textContent = 'V8 ' + (localZone ? 'target detected' : 'searching');
-    send({ type: 'fire', seq: ++seq, dir: ar.aim(), pose: poseMessage(), vt: now + clockOffset - CFG.INTERP_MS });
+    toast('Local: ' + (localZone || 'MISS'));
+    send({ type: 'fire', seq: ++seq, zone: localZone, dir: ar.aim(), pose: poseMessage(), vt: now + clockOffset - CFG.INTERP_MS });
     $('gun2d').animate([{ translate: '0 0' }, { translate: '14px 18px' }, { translate: '0 0' }], 130);
     $('flash').animate([{ opacity: 1 }, { opacity: 0 }], 90);
     recoil = 1;
