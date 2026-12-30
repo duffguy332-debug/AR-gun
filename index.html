@@ -73,4 +73,28 @@ setInterval(() => {
   if (playing() && ar.mode) $('crosshair').style.borderColor = aimZone() ? '#ff3b4e' : '#fffc';
 }, 200);
 </script>
+<div id="shotlog" style="position:fixed;left:8px;top:30%;z-index:9999;max-width:70%;font:12px monospace;color:#0ff;background:#000a;padding:6px;pointer-events:none">No shots yet</div>
+<script>
+(() => {
+  const box = $('shotlog');
+  const oldSend = send, oldEvent = onEvent, oldFire = Room.prototype.fire;
+  send = function (m) {
+    if (m.type === 'fire') box.textContent = 'SENT zone=' + m.zone + ', no reply from host';
+    oldSend(m);
+  };
+  Room.prototype.fire = function (p, m) {
+    const t = this.players[1 - p.id];
+    const before = t ? t.hp : 0;
+    const shield = !!t && this.now() < t.protectedUntil;
+    oldFire.call(this, p, m);
+    this.emit({ e: 'dbg', by: p.id, text: 'HOST zone=' + m.zone + ' ammo=' + p.ammo +
+      ' phase=' + this.phase + ' shield=' + shield +
+      ' enemyHP ' + before + ' > ' + (t ? t.hp : 'none') });
+  };
+  onEvent = function (ev) {
+    if (ev.e !== 'dbg') return oldEvent(ev);
+    if (ev.by === myId) box.textContent = ev.text;
+  };
+})();
+</script>
 </body>   </html>
