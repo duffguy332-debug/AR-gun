@@ -97,8 +97,22 @@ setInterval(() => {
   };
 })();
 </script>
-<div id="ver" style="position:fixed;left:8px;bottom:4px;z-index:9999;font:12px monospace;color:#fff;background:#000;padding:4px;pointer-events:none"></div>
+<div id="fix" style="position:fixed;left:8px;bottom:4px;z-index:9999;font:12px monospace;color:#0ff;background:#000a;padding:4px;pointer-events:none">V6 ready</div>
 <script>
-$('ver').textContent = 'V5 shooting: ' + (String(tryFire).includes('aimZone') ? 'NEW' : 'OLD');
+(() => {
+  const box = $('fix');
+  const oldSend = send, oldEvent = onEvent;
+  send = function (m) {
+    if (m.type === 'fire') {
+      const zone = typeof aimZone === 'function' ? aimZone() : null;
+      box.textContent = 'V6 local aim=' + (zone || 'none') + '; host validates hit';
+    }
+    oldSend(m);
+  };
+  onEvent = function (ev) {
+    oldEvent(ev);
+    if (ev.e === 'dbg' && ev.by === myId) box.textContent = 'V6 host: ' + ev.text;
+  };
+})();
 </script>
 </body>   </html>
